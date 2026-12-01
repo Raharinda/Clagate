@@ -1,0 +1,19 @@
+{
+  "name": "clagate",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "mobile": "npm --workspace=@clagate/mobile run start",
+    "mobile:android": "npm --workspace=@clagate/mobile run android",
+    "mobile:ios": "npm --workspace=@clagate/mobile run ios",
+    "mobile:web": "npm --workspace=@clagate/mobile run web",
+    "sync:firmware": "npm --workspace=@clagate/shared run sync:firmware",
+    "firmware:build": "npm run sync:firmware && (command -v pio >/dev/null && pio run || ~/.platformio/penv/bin/pio run)",
+    "typecheck": "npm --workspace=@clagate/mobile run typecheck",
+    "test": "npm --workspace=@clagate/shared run test && npm run typecheck"
+  }
+}

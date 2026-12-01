@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+.pio/
+apps/firmware/.pio/
+apps/mobile/.expo/
+apps/mobile/dist/
+apps/mobile/web-build/
+apps/mobile/android/.gradle/
+apps/mobile/android/app/build/
+apps/mobile/android/build/
+*.log
+.DS_Store

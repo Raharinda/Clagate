@@ -1,0 +1,5 @@
+[wokwi]
+version = 1
+diagram = "apps/firmware/diagram.json"
+firmware = "apps/firmware/.pio/build/esp32dev/firmware.bin"
+elf = "apps/firmware/.pio/build/esp32dev/firmware.elf"

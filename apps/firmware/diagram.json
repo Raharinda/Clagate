@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "author": "Clagate R105",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 40,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": -130,
+      "left": -70,
+      "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "board-mfrc522",
+      "id": "rfid1",
+      "top": 40,
+      "left": 210,
+      "attrs": { "uid": "01:02:03:04" }
+    },
+    {
+      "type": "wokwi-ds1307",
+      "id": "rtc1",
+      "top": -110,
+      "left": 230,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": 230,
+      "left": 210,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledGreen",
+      "top": 60,
+      "left": -150,
+      "attrs": { "color": "green" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rGreen",
+      "top": 115,
+      "left": -130,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledRed",
+      "top": 150,
+      "left": -150,
+      "attrs": { "color": "red" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rRed",
+      "top": 205,
+      "left": -130,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": 245,
+      "left": -160,
+      "attrs": { "volume": "0.2" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "lcd1:VCC", "esp:5V", "red", [ "v0" ] ],
+    [ "lcd1:GND", "esp:GND.3", "black", [ "v0" ] ],
+    [ "lcd1:SDA", "esp:21", "green", [ "v0" ] ],
+    [ "lcd1:SCL", "esp:22", "cyan", [ "v0" ] ],
+
+    [ "rtc1:5V", "esp:5V", "red", [ "v0" ] ],
+    [ "rtc1:GND", "esp:GND.3", "black", [ "v0" ] ],
+    [ "rtc1:SDA", "esp:21", "green", [ "v0" ] ],
+    [ "rtc1:SCL", "esp:22", "cyan", [ "v0" ] ],
+
+    [ "rfid1:3.3V", "esp:3V3", "red", [ "v0" ] ],
+    [ "rfid1:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "rfid1:SCK", "esp:18", "orange", [ "v0" ] ],
+    [ "rfid1:MISO", "esp:19", "purple", [ "v0" ] ],
+    [ "rfid1:MOSI", "esp:23", "blue", [ "v0" ] ],
+    [ "rfid1:SDA", "esp:5", "gold", [ "v0" ] ],
+    [ "rfid1:RST", "esp:27", "yellow", [ "v0" ] ],
+
+    [ "relay1:VCC", "esp:5V", "red", [ "v0" ] ],
+    [ "relay1:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "relay1:IN", "esp:26", "limegreen", [ "v0" ] ],
+
+    [ "esp:25", "rGreen:2", "limegreen", [ "v0" ] ],
+    [ "rGreen:1", "ledGreen:A", "limegreen", [ "v0" ] ],
+    [ "ledGreen:C", "esp:GND.1", "black", [ "v0" ] ],
+
+    [ "esp:33", "rRed:2", "red", [ "v0" ] ],
+    [ "rRed:1", "ledRed:A", "red", [ "v0" ] ],
+    [ "ledRed:C", "esp:GND.1", "black", [ "v0" ] ],
+
+    [ "esp:14", "bz1:2", "orange", [ "v0" ] ],
+    [ "bz1:1", "esp:GND.1", "black", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

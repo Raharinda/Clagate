@@ -1,0 +1,4 @@
+RTClib
+LiquidCrystal I2C
+MFRC522
+ArduinoJson
