@@ -3,20 +3,22 @@ import type { ClassSchedule, QuickSlot, StudentOption } from './types';
 export const ROOM_ID = 105;
 export const POLL_INTERVAL_MS = 2500;
 
-// Satu pusat konfigurasi: ubah URL di sini lalu jalankan `npm run sync:firmware`
+// Satu pusat konfigurasi: isi EXPO_PUBLIC_FIREBASE_URL di .env lalu jalankan `npm run sync:firmware`
 export const DEFAULT_FIREBASE_URL =
-  (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_FIREBASE_URL) ||
-  'https://GANTI-PROJECT-ANDA-default-rtdb.firebaseio.com';
+  typeof process !== 'undefined' && process.env
+    ? process.env.EXPO_PUBLIC_FIREBASE_URL || ''
+    : '';
 
 export const DEFAULT_FIREBASE_SECRET =
-  (typeof process !== 'undefined' && process.env?.EXPO_PUBLIC_FIREBASE_SECRET) ||
-  '';
+  typeof process !== 'undefined' && process.env
+    ? process.env.EXPO_PUBLIC_FIREBASE_SECRET || ''
+    : '';
 
 export const STUDENTS: StudentOption[] = [
-  { uid: '01020304', name: 'Kamalah', classId: 1, cardNote: 'Kelas 1 · Kartu Biru' },
-  { uid: '55667788', name: 'Nanta', classId: 1, cardNote: 'Kelas 1 · Kartu Kuning' },
-  { uid: '11223344', name: 'Dita', classId: 2, cardNote: 'Kelas 2 · Kartu Hijau' },
-  { uid: 'AABBCCDD', name: 'Zahir', classId: 3, cardNote: 'Kelas 3 · Kartu Merah' },
+  { uid: '01020304', name: 'Kamalah', classId: 1, cardNote: 'Kelas 1 · Kartu Biru', cardColor: '#2563EB' },
+  { uid: '55667788', name: 'Nanta', classId: 1, cardNote: 'Kelas 1 · Kartu Kuning', cardColor: '#EAB308' },
+  { uid: '11223344', name: 'Dita', classId: 2, cardNote: 'Kelas 2 · Kartu Hijau', cardColor: '#16A34A' },
+  { uid: 'AABBCCDD', name: 'Zahir', classId: 3, cardNote: 'Kelas 3 · Kartu Merah', cardColor: '#DC2626' },
 ];
 
 export const FIXED_SCHEDULES: ClassSchedule[] = [

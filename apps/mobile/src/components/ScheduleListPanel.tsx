@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { FIXED_SCHEDULES, ReservationItem } from '@clagate/shared';
+import { FIXED_SCHEDULES, ReservationItem, STUDENTS } from '@clagate/shared';
 import { COLORS, commonStyles } from '../theme/styles';
 
 interface ScheduleListPanelProps {
@@ -36,10 +36,28 @@ export function ScheduleListPanel({
       ) : (
         reservations.map((item) => {
           const isDeleting = deletingId === item.id;
+          const student = STUDENTS.find(
+            (s) =>
+              (item.uid && s.uid.toUpperCase() === item.uid.toUpperCase()) ||
+              s.name.toLowerCase() === item.siswa.toLowerCase(),
+          );
           return (
             <View key={item.id} style={styles.reservationRow}>
               <View style={styles.reservationInfo}>
-                <Text style={commonStyles.listPrimaryText}>{item.siswa}</Text>
+                <View style={styles.studentNameRow}>
+                  {student && (
+                    <View
+                      style={[
+                        styles.cardDot,
+                        { backgroundColor: student.cardColor },
+                      ]}
+                    />
+                  )}
+                  <Text style={commonStyles.listPrimaryText}>
+                    {item.siswa}
+                    {student ? ` (${student.cardNote})` : ''}
+                  </Text>
+                </View>
                 <Text
                   style={[
                     commonStyles.listSecondaryText,
@@ -110,6 +128,16 @@ const styles = StyleSheet.create({
   reservationInfo: {
     flex: 1,
     marginRight: 12,
+  },
+  studentNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  cardDot: {
+    width: 9,
+    height: 9,
+    borderRadius: 999,
   },
   dangerBtn: {
     backgroundColor: COLORS.alarmBg,

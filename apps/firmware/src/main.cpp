@@ -18,6 +18,7 @@ String fbRequest(const char* method, const String& path, const String& payload =
 String nowTimestamp();
 void syncStateToFirebase(const char* door, const String& statusMsg, bool addLog = true, bool resetRemote = false);
 bool checkRemoteUnlockFirebase();
+bool applyRtcString(const String& input);
 void beep(int times, int onMs, int offMs);
 void showMessage(const char* l1, const char* l2);
 bool parseDate(const String& s, int& d, int& mo, int& y, int defaultYear);
@@ -67,6 +68,7 @@ unsigned long lastRemotePoll  = 0;
 
 bool firebaseReady() {
   return WiFi.status() == WL_CONNECTED &&
+         strlen(FIREBASE_URL) > 0 &&
          !String(FIREBASE_URL).startsWith("https://GANTI");
 }
 
@@ -140,9 +142,25 @@ void syncStateToFirebase(const char* door, const String& statusMsg, bool addLog,
 
 bool checkRemoteUnlockFirebase() {
   if (!firebaseReady()) return false;
-  String resp = fbRequest("GET", "/rooms/" + String(ROOM_ID) + "/state/remoteUnlock");
+  String resp = fbRequest("GET", "/rooms/" + String(ROOM_ID) + "/state");
   resp.trim();
-  if (resp == "true") {
+  if (resp.length() == 0 || resp == "null") return false;
+
+  JsonDocument doc;
+  if (deserializeJson(doc, resp)) return false;
+
+  const char* setRtcRaw = doc["setRtc"] | "";
+  String setRtc = String(setRtcRaw);
+  setRtc.trim();
+  if (setRtc.length() > 0) {
+    fbRequest("PATCH", "/rooms/" + String(ROOM_ID) + "/state", "{\"setRtc\":\"\"}");
+    if (applyRtcString(setRtc)) {
+      syncStateToFirebase("Locked", "RTC Demo: " + setRtc, false);
+    }
+  }
+
+  bool remoteUnlock = doc["remoteUnlock"] | false;
+  if (remoteUnlock) {
     fbRequest("PUT", "/rooms/" + String(ROOM_ID) + "/state/remoteUnlock", "false");
     return true;
   }
@@ -264,24 +282,34 @@ bool hasAccessNow(int studentIdx) {
   return hasReservationInFirebase(studentIdx, now, nowMin);
 }
 
+bool applyRtcString(const String& input) {
+  String t = input;
+  t.trim();
+  int d, mo, y, h, m;
+  if (sscanf(t.c_str(), "%d/%d/%d %d:%d", &d, &mo, &y, &h, &m) == 5 &&
+      h >= 0 && h < 24 && m >= 0 && m < 60 && DateTime(y, mo, d, h, m, 0).isValid()) {
+    rtc.adjust(DateTime(y, mo, d, h, m, 0));
+    Serial.printf("RTC set to %02d/%02d/%04d %02d:%02d\n", d, mo, y, h, m);
+    return true;
+  }
+  if (sscanf(t.c_str(), "%d:%d", &h, &m) == 2 &&
+      h >= 0 && h < 24 && m >= 0 && m < 60) {
+    DateTime now = rtc.now();
+    rtc.adjust(DateTime(now.year(), now.month(), now.day(), h, m, 0));
+    Serial.printf("RTC time set to %02d:%02d\n", h, m);
+    return true;
+  }
+  return false;
+}
+
 void checkSerialCommand() {
   if (!Serial.available()) return;
   String line = Serial.readStringUntil('\n');
   line.trim();
   line.toUpperCase();
-  if (!line.startsWith("SET")) return;
+  if (!line.startsWith("SET ")) return;
 
-  int d, mo, y, h, m;
-  if (sscanf(line.c_str(), "SET %d/%d/%d %d:%d", &d, &mo, &y, &h, &m) == 5 &&
-      h >= 0 && h < 24 && m >= 0 && m < 60 && DateTime(y, mo, d, h, m, 0).isValid()) {
-    rtc.adjust(DateTime(y, mo, d, h, m, 0));
-    Serial.printf("RTC set to %02d/%02d/%04d %02d:%02d\n", d, mo, y, h, m);
-  } else if (sscanf(line.c_str(), "SET %d:%d", &h, &m) == 2 &&
-             h >= 0 && h < 24 && m >= 0 && m < 60) {
-    DateTime now = rtc.now();
-    rtc.adjust(DateTime(now.year(), now.month(), now.day(), h, m, 0));
-    Serial.printf("RTC time set to %02d:%02d\n", h, m);
-  } else {
+  if (!applyRtcString(line.substring(4))) {
     Serial.println("Invalid format. Example: SET 15:30 or SET 29/11/2026 15:30");
   }
 }
@@ -415,8 +443,8 @@ void setup() {
 
   if (WiFi.status() == WL_CONNECTED) {
     Serial.println("WiFi connected.");
-    if (String(FIREBASE_URL).startsWith("https://GANTI")) {
-      Serial.println("PERHATIAN: Isi FIREBASE_URL terlebih dahulu agar tersambung ke Firebase!");
+    if (strlen(FIREBASE_URL) == 0 || String(FIREBASE_URL).startsWith("https://GANTI")) {
+      Serial.println("PERHATIAN: Isi EXPO_PUBLIC_FIREBASE_URL di .env lalu jalankan `npm run sync:firmware`!");
     } else {
       syncStateToFirebase("Locked", "Online - R105 Ready", false, true);
     }

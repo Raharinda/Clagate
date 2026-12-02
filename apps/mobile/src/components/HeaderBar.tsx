@@ -1,39 +1,23 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { COLORS, commonStyles } from '../theme/styles';
+import { StyleSheet, Text, View } from 'react-native';
+import { COLORS } from '../theme/styles';
 
 interface HeaderBarProps {
   roomId: number;
   configured: boolean;
-  showConfig: boolean;
-  onToggleConfig: () => void;
 }
 
-export function HeaderBar({
-  roomId,
-  configured,
-  showConfig,
-  onToggleConfig,
-}: HeaderBarProps) {
+export function HeaderBar({ roomId, configured }: HeaderBarProps) {
   return (
     <View style={styles.headerRow}>
       <View style={styles.headerTitleBlock}>
         <Text style={styles.screenTitle}>Ruang {roomId}</Text>
         <Text style={styles.screenSubtitle}>
-          {configured ? 'Terhubung ke Firebase RTDB' : 'Database belum diatur'}
+          {configured
+            ? 'Terhubung ke Firebase RTDB'
+            : 'EXPO_PUBLIC_FIREBASE_URL belum diatur di .env'}
         </Text>
       </View>
-      <Pressable
-        onPress={onToggleConfig}
-        style={({ pressed }) => [
-          commonStyles.secondaryBtn,
-          pressed && commonStyles.secondaryBtnPressed,
-        ]}
-      >
-        <Text style={commonStyles.secondaryBtnText}>
-          {showConfig ? 'Tutup' : 'Atur URL'}
-        </Text>
-      </Pressable>
     </View>
   );
 }

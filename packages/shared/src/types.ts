@@ -3,6 +3,7 @@ export interface StudentOption {
   name: string;
   classId: number;
   cardNote: string;
+  cardColor: string;
 }
 
 export interface ClassSchedule {
@@ -25,6 +26,7 @@ export interface RoomState {
   door: 'Locked' | 'Unlocked' | 'ALARM' | string;
   status: string;
   remoteUnlock?: boolean;
+  setRtc?: string;
   updatedAt?: string;
 }
 

@@ -52,15 +52,20 @@ export function ReservationForm({
                 pressed && !active && styles.studentOptionPressed,
               ]}
             >
-              <Text
-                style={[styles.studentName, active && styles.studentNameActive]}
-              >
-                {st.name}
-              </Text>
+              <View style={styles.studentHeaderRow}>
+                <View
+                  style={[styles.cardColorDot, { backgroundColor: st.cardColor }]}
+                />
+                <Text
+                  style={[styles.studentName, active && styles.studentNameActive]}
+                >
+                  {st.name}
+                </Text>
+              </View>
               <Text
                 style={[styles.studentMeta, active && styles.studentMetaActive]}
               >
-                {st.cardNote}
+                {st.cardNote} · {st.uid}
               </Text>
             </Pressable>
           );
@@ -225,6 +230,16 @@ const styles = StyleSheet.create({
   },
   studentMetaActive: {
     color: COLORS.primary,
+  },
+  studentHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  cardColorDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 999,
   },
   slotRow: {
     flexDirection: 'row',

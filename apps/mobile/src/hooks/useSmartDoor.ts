@@ -20,32 +20,38 @@ import {
   fetchRoomSnapshot,
   isUrlConfigured,
   triggerRemoteUnlock,
+  triggerSetRtc,
 } from '../services/firebaseApi';
 
 export function useSmartDoor() {
-  const [firebaseUrl, setFirebaseUrl] = useState(DEFAULT_FIREBASE_URL);
-  const [firebaseSecret, setFirebaseSecret] = useState(DEFAULT_FIREBASE_SECRET);
-  const [showConfig, setShowConfig] = useState(!isUrlConfigured(DEFAULT_FIREBASE_URL));
+  const firebaseUrl = DEFAULT_FIREBASE_URL;
+  const firebaseSecret = DEFAULT_FIREBASE_SECRET;
+  const configured = isUrlConfigured(firebaseUrl);
 
   const [roomState, setRoomState] = useState<RoomState>({
     door: 'Locked',
-    status: 'Belum terhubung ke Firebase',
+    status: configured
+      ? 'Menghubungkan ke Firebase...'
+      : 'EXPO_PUBLIC_FIREBASE_URL belum diatur di .env',
     remoteUnlock: false,
   });
   const [reservations, setReservations] = useState<ReservationItem[]>([]);
   const [logs, setLogs] = useState<AccessLogItem[]>([]);
 
-  const [initialLoading, setInitialLoading] = useState(
-    isUrlConfigured(DEFAULT_FIREBASE_URL),
-  );
+  const [initialLoading, setInitialLoading] = useState(configured);
   const [refreshing, setRefreshing] = useState(false);
-  const [syncError, setSyncError] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(
+    configured
+      ? null
+      : 'EXPO_PUBLIC_FIREBASE_URL belum diatur di file .env.',
+  );
   const [unlockPending, setUnlockPending] = useState(false);
+  const [rtcPending, setRtcPending] = useState(false);
+  const [rtcNotice, setRtcNotice] = useState<FormNotice | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [submittingReservation, setSubmittingReservation] = useState(false);
   const [formNotice, setFormNotice] = useState<FormNotice | null>(null);
 
-  const configured = isUrlConfigured(firebaseUrl);
   const appActiveRef = useRef(true);
 
   const refresh = useCallback(
@@ -93,22 +99,6 @@ export function useSmartDoor() {
     };
   }, [firebaseUrl, refresh]);
 
-  const saveConfig = (nextUrl: string, nextSecret: string): boolean => {
-    const trimmed = nextUrl.trim();
-    if (!isUrlConfigured(trimmed)) {
-      setSyncError(
-        'Masukkan URL HTTPS Firebase Realtime Database yang valid (contoh: https://nama-project-default-rtdb.firebaseio.com).',
-      );
-      return false;
-    }
-    setFirebaseUrl(trimmed);
-    setFirebaseSecret(nextSecret.trim());
-    setSyncError(null);
-    setInitialLoading(true);
-    setShowConfig(false);
-    return true;
-  };
-
   const requestRemoteUnlock = async () => {
     if (!configured || unlockPending) return;
     setUnlockPending(true);
@@ -128,6 +118,54 @@ export function useSmartDoor() {
     }
   };
 
+  const requestSetRtc = async (tanggal: string, jam: string) => {
+    setRtcNotice(null);
+    if (!configured) {
+      setRtcNotice({
+        tone: 'error',
+        text: 'EXPO_PUBLIC_FIREBASE_URL belum diatur di file .env.',
+      });
+      return;
+    }
+
+    const parsedDate = parseDateInput(tanggal);
+    if (!parsedDate) {
+      setRtcNotice({
+        tone: 'error',
+        text: 'Format tanggal tidak valid. Gunakan DD/MM/YYYY.',
+      });
+      return;
+    }
+
+    const parsedMin = parseTimeInput(jam);
+    if (parsedMin === null) {
+      setRtcNotice({
+        tone: 'error',
+        text: 'Format jam tidak valid. Gunakan HH:MM, misalnya 15:30.',
+      });
+      return;
+    }
+
+    const formattedTime = formatMinutes(parsedMin);
+    const value = `${parsedDate.display} ${formattedTime}`;
+    setRtcPending(true);
+    try {
+      await triggerSetRtc(firebaseUrl, value, firebaseSecret);
+      setRtcNotice({
+        tone: 'success',
+        text: `Perintah ubah RTC ke ${value} dikirim ke Wokwi (maks 3 detik).`,
+      });
+      setTimeout(() => refresh(true), 2000);
+    } catch (err: any) {
+      setRtcNotice({
+        tone: 'error',
+        text: err?.message || 'Gagal mengirim perintah ubah RTC.',
+      });
+    } finally {
+      setRtcPending(false);
+    }
+  };
+
   const submitReservation = async (params: {
     selectedUid: string;
     tanggal: string;
@@ -139,9 +177,8 @@ export function useSmartDoor() {
     if (!configured) {
       setFormNotice({
         tone: 'error',
-        text: 'Simpan URL Firebase terlebih dahulu di panel pengaturan atas.',
+        text: 'EXPO_PUBLIC_FIREBASE_URL belum diatur di file .env.',
       });
-      setShowConfig(true);
       return;
     }
 
@@ -225,12 +262,7 @@ export function useSmartDoor() {
   };
 
   return {
-    firebaseUrl,
-    firebaseSecret,
     configured,
-    showConfig,
-    setShowConfig,
-    saveConfig,
     roomState,
     reservations,
     logs,
@@ -238,11 +270,14 @@ export function useSmartDoor() {
     refreshing,
     syncError,
     unlockPending,
+    rtcPending,
+    rtcNotice,
     deletingId,
     submittingReservation,
     formNotice,
     refresh,
     requestRemoteUnlock,
+    requestSetRtc,
     submitReservation,
     removeReservation,
   };

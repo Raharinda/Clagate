@@ -2,8 +2,8 @@ import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { AccessLogPanel } from './src/components/AccessLogPanel';
+import { DemoRtcPanel } from './src/components/DemoRtcPanel';
 import { DoorStatusPanel } from './src/components/DoorStatusPanel';
-import { FirebaseConfigPanel } from './src/components/FirebaseConfigPanel';
 import { HeaderBar } from './src/components/HeaderBar';
 import { ReservationForm } from './src/components/ReservationForm';
 import { ScheduleListPanel } from './src/components/ScheduleListPanel';
@@ -13,12 +13,7 @@ import { commonStyles } from './src/theme/styles';
 
 export default function App() {
   const {
-    firebaseUrl,
-    firebaseSecret,
     configured,
-    showConfig,
-    setShowConfig,
-    saveConfig,
     roomState,
     reservations,
     logs,
@@ -26,11 +21,14 @@ export default function App() {
     refreshing,
     syncError,
     unlockPending,
+    rtcPending,
+    rtcNotice,
     deletingId,
     submittingReservation,
     formNotice,
     refresh,
     requestRemoteUnlock,
+    requestSetRtc,
     submitReservation,
     removeReservation,
   } = useSmartDoor();
@@ -46,20 +44,7 @@ export default function App() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={commonStyles.container}>
-          <HeaderBar
-            roomId={ROOM_ID}
-            configured={configured}
-            showConfig={showConfig}
-            onToggleConfig={() => setShowConfig((v) => !v)}
-          />
-
-          {showConfig && (
-            <FirebaseConfigPanel
-              initialUrl={firebaseUrl}
-              initialSecret={firebaseSecret}
-              onSave={saveConfig}
-            />
-          )}
+          <HeaderBar roomId={ROOM_ID} configured={configured} />
 
           {syncError && (
             <View style={[commonStyles.noticeBox, commonStyles.noticeError]}>
@@ -75,6 +60,14 @@ export default function App() {
             unlockPending={unlockPending}
             onRefresh={() => refresh(false)}
             onRemoteUnlock={requestRemoteUnlock}
+          />
+
+          <Text style={commonStyles.sectionHeading}>Demo Jam RTC (Wokwi)</Text>
+          <DemoRtcPanel
+            configured={configured}
+            pending={rtcPending}
+            notice={rtcNotice}
+            onSetRtc={requestSetRtc}
           />
 
           <Text style={commonStyles.sectionHeading}>Buat Reservasi Ruangan</Text>

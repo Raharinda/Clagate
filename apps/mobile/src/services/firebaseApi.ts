@@ -114,6 +114,24 @@ export async function triggerRemoteUnlock(
   }
 }
 
+export async function triggerSetRtc(
+  baseUrl: string,
+  rtcValue: string,
+  secret = '',
+): Promise<void> {
+  const res = await fetch(
+    buildFirebaseUrl(baseUrl, `/rooms/${ROOM_ID}/state`, secret),
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ setRtc: rtcValue }),
+    },
+  );
+  if (!res.ok) {
+    throw new Error(`Gagal mengirim perintah atur RTC (HTTP ${res.status}).`);
+  }
+}
+
 export async function createReservation(
   baseUrl: string,
   payload: Omit<ReservationItem, 'id'>,
