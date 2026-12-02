@@ -1,4 +1,4 @@
-# Clagate — Smart Door Lock (Room 105)
+# Clagate — Smart Door Lock
 
 Monorepo sistem kunci pintu ruangan pintar berbasis **ESP32 (RFID + RTC + LCD I2C)**, **Wokwi Simulator**, **Firebase Realtime Database**, dan aplikasi mobile **Expo (React Native)**.
 
@@ -133,7 +133,7 @@ npm test
 
 ---
 
-## Struktur Data Firebase (`/rooms/105`)
+## Struktur Data Firebase (`/rooms/<ROOM_ID>`)
 
 ```json
 {
