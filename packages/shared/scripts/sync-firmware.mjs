@@ -61,9 +61,6 @@ const header = `#pragma once
 // File ini di-generate otomatis dari packages/shared/src/config.ts
 // Jalankan \`npm run sync:firmware\` dari root monorepo setelah mengubah konfigurasi bersama.
 
-const char* FIREBASE_URL    = "${esc(DEFAULT_FIREBASE_URL)}";
-const char* FIREBASE_SECRET = "${esc(DEFAULT_FIREBASE_SECRET)}";
-
 const int ROOM_ID = ${ROOM_ID};
 
 struct Student {
@@ -91,10 +88,25 @@ ${scheduleRows}
 const int SCHEDULE_COUNT = sizeof(schedules) / sizeof(schedules[0]);
 `;
 
+const secretsHeader = `#pragma once
+
+// File ini di-generate otomatis dari .env (jangan di-commit ke git).
+// Jalankan \`npm run sync:firmware\` dari root monorepo setelah mengubah .env.
+
+const char* FIREBASE_URL    = "${esc(DEFAULT_FIREBASE_URL)}";
+const char* FIREBASE_SECRET = "${esc(DEFAULT_FIREBASE_SECRET)}";
+`;
+
 const outPath = path.resolve(
   __dirname,
   '../../../apps/firmware/include/shared_config.h',
 );
+const secretsOutPath = path.resolve(
+  __dirname,
+  '../../../apps/firmware/include/secrets.h',
+);
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, header, 'utf8');
+fs.writeFileSync(secretsOutPath, secretsHeader, 'utf8');
 console.log(`Synced shared config -> ${path.relative(process.cwd(), outPath)}`);
+console.log(`Synced secrets       -> ${path.relative(process.cwd(), secretsOutPath)}`);

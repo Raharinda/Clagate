@@ -71,11 +71,10 @@ npm install
    > **Catatan:** `apps/mobile/.env` adalah symlink ke `.env` di root sehingga aplikasi Expo dan skrip firmware membaca konfigurasi yang sama.
 
 ### 3. Sinkronkan Konfigurasi ke Firmware
-Generate ulang `apps/firmware/include/shared_config.h` dari `.env` dan `packages/shared/src/config.ts`:
+Generate ulang `apps/firmware/include/shared_config.h` (konfigurasi non-rahasia) dan `apps/firmware/include/secrets.h` (kredensial Firebase dari `.env`, sudah masuk `.gitignore`):
 ```bash
 npm run sync:firmware
 ```
-> Jangan pernah meng-commit `.env` atau `shared_config.h` yang sudah terisi secret ke repositori.
 
 ---
 

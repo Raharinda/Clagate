@@ -6,6 +6,7 @@ apps/mobile/.env
 .expo/
 .pio/
 apps/firmware/.pio/
+apps/firmware/include/secrets.h
 apps/mobile/.expo/
 apps/mobile/dist/
 apps/mobile/web-build/

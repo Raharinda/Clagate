@@ -4,9 +4,6 @@
 // File ini di-generate otomatis dari packages/shared/src/config.ts
 // Jalankan `npm run sync:firmware` dari root monorepo setelah mengubah konfigurasi bersama.
 
-const char* FIREBASE_URL    = "";
-const char* FIREBASE_SECRET = "";
-
 const int ROOM_ID = 105;
 
 struct Student {

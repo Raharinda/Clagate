@@ -10,6 +10,7 @@
 #include <MFRC522.h>
 
 #include "shared_config.h"
+#include "secrets.h"
 
 // Forward declarations sesuai panduan PlatformIO (.ino -> .cpp)
 bool firebaseReady();
