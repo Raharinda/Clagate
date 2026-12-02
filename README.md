@@ -12,7 +12,7 @@ Mahasiswa dapat membuka pintu menggunakan kartu RFID sesuai **jadwal kuliah regu
 - **Reservasi Ruangan & Deteksi Bentrok**: Pembuatan reservasi dari aplikasi mobile lengkap dengan validasi jadwal bentrok.
 - **Kontrol Jarak Jauh & Demo RTC**: Buka pintu jarak jauh (*Remote Unlock*) serta pengaturan waktu demo RTC langsung dari aplikasi mobile maupun Serial Monitor.
 - **Log & Status Real-Time**: Pemantauan status pintu (*Locked/Unlocked*) dan riwayat akses secara langsung melalui Firebase Realtime Database.
-- **Single Source of Truth**: Konfigurasi ruangan, daftar kartu, jadwal, dan kredensial `.env` disinkronkan otomatis ke header C++ firmware (`shared_config.h`).
+- **Single Source of Truth**: Konfigurasi ruangan, daftar kartu, jadwal, dan kredensial `.env` disinkronkan otomatis ke header C++ firmware (`shared_config.h` & `secrets.h`).
 
 ---
 
@@ -23,7 +23,7 @@ clagate/
 ├── apps/
 │   ├── firmware/                # Firmware C++ ESP32 (PlatformIO) & skema Wokwi
 │   │   ├── src/main.cpp         # Program utama RFID, RTC, LCD, & klien REST Firebase
-│   │   ├── include/             # Header shared_config.h hasil sinkronisasi otomatis
+│   │   ├── include/             # Header shared_config.h & secrets.h (gitignored) hasil sinkronisasi
 │   │   ├── diagram.json         # Skema rangkaian Wokwi Simulator
 │   │   └── wokwi.toml           # Konfigurasi binary Wokwi
 │   └── mobile/                  # Aplikasi Expo React Native (@clagate/mobile)
@@ -34,7 +34,7 @@ clagate/
 │   └── shared/                  # Pusat konfigurasi & utilitas bersama (@clagate/shared)
 │       ├── src/config.ts        # ROOM_ID, pembacaan env, daftar UID kartu, & jadwal tetap
 │       ├── src/schedule.ts      # Parser tanggal/jam & deteksi bentrok jadwal
-│       └── scripts/             # Unit test & generator C++ shared_config.h
+│       └── scripts/             # Unit test & generator C++ shared_config.h + secrets.h
 ├── .env.example                 # Template environment variables
 ├── package.json                 # Konfigurasi npm workspaces & skrip root
 ├── platformio.ini               # Konfigurasi build ESP32 langsung dari root
